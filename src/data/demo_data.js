@@ -7,9 +7,9 @@
 
 const demoAuthors = [
   {
-    _id: 'demo-author-poornitha',
-    name: 'Poornitha Yasas',
-    username: 'poornithayasas',
+    _id: 'demo-author-editorial',
+    name: 'Inktale Editorial',
+    username: 'inktaleeditorial',
     bio: 'Software engineer & editorial designer exploring web architecture, typography, and developer tooling.',
     profilePhoto: { url: '/images/profilePhoto-default.svg' },
     createdAt: new Date('2025-01-12T08:00:00Z'),
@@ -49,7 +49,7 @@ const demoBlogs = [
     title: 'Designing Calm Editorial Interfaces for Long-Form Reading',
     category: 'Design Systems',
     banner: { url: '/images/banners/banner-1.svg' },
-    owner: authorById['demo-author-poornitha'],
+    owner: authorById['demo-author-editorial'],
     readingTime: 6,
     reaction: 128,
     totalBookmark: 64,
@@ -182,7 +182,7 @@ Verify that secondary metadata maintains at least **4.5:1** contrast against ele
     title: 'Building a Fast, Safe Markdown Publishing Pipeline',
     category: 'Engineering',
     banner: { url: '/images/banners/banner-4.svg' },
-    owner: authorById['demo-author-poornitha'],
+    owner: authorById['demo-author-editorial'],
     readingTime: 5,
     reaction: 86,
     totalBookmark: 42,
