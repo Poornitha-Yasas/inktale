@@ -1,6 +1,6 @@
 /**
- * @license Apache-2.0
- * @copyright 2024 poornithayasas
+ * @license MIT
+ * @copyright 2026 Poornitha Yasas
  */
 
 'use strict';

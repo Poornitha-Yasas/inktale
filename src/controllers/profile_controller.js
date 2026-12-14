@@ -1,48 +1,55 @@
 /**
- * @license Apache-2.0
- * @copyright 2024 poornithayasas
+ * @license MIT
+ * @copyright 2026 Poornitha Yasas
  */
 
 'use strict';
 
-
-/**
- * custom modules
- */
 const User = require('../models/user_model');
 const Blog = require('../models/blog_model');
 const getPagination = require('../utils/get_pagination_util');
-
+const { isDBConnected } = require('../config/mongoose_config');
+const { getDemoUserByUsername, getDemoBlogsByUsername } = require('../data/demo_data');
 
 /**
  * Retrieves profile information of a user and renders the profile page.
- * @async
+ *
  * @param {Object} req - The request object.
  * @param {Object} res - The response object.
- * @throws {Error} - If there is an error during the process.
  */
-const renderProfile = async (req, res) => {
+const renderProfile = async (req, res, next) => {
   try {
-
-    // Extract username from request params
     const { username } = req.params;
 
-    // Handle case where user not exists
-    const userExists = await User.exists({ username });
-    if (!userExists) {
-      return res.render('./pages/404');
+    if (!isDBConnected()) {
+      const profile = getDemoUserByUsername(username);
+      if (!profile) {
+        return res.status(404).render('./pages/404', { sessionUser: req.session.user });
+      }
+      const allProfileBlogs = getDemoBlogsByUsername(username);
+      const pagination = getPagination(`/profile/${username}/`, req.params, 20, allProfileBlogs.length);
+      const profileBlogs = allProfileBlogs.slice(pagination.skip, pagination.skip + pagination.limit);
+
+      return res.render('./pages/profile', {
+        sessionUser: req.session.user,
+        profile,
+        profileBlogs,
+        pagination
+      });
     }
 
-    // Find user profile based on username
+    const userExists = await User.exists({ username });
+    if (!userExists) {
+      return res.status(404).render('./pages/404', { sessionUser: req.session.user });
+    }
+
     const profile = await User.findOne({ username })
       .select('profilePhoto username name bio blogs blogPublished createdAt');
 
-    // Generate pagination data
-    const pagination = getPagination(`/profile/${username}`, req.params, 20, profile.blogs.length);
+    const pagination = getPagination(`/profile/${username}/`, req.params, 20, profile.blogs.length);
 
-    // Retrieve profile blogs based on pagination and other criteria
     const profileBlogs = await Blog.find({ _id: { $in: profile.blogs } })
-      .select('title createdAt reaction totalBookmark readingTime')
+      .select('title createdAt reaction totalBookmark readingTime banner')
       .populate({
         path: 'owner',
         select: 'name username profilePhoto'
@@ -51,22 +58,16 @@ const renderProfile = async (req, res) => {
       .limit(pagination.limit)
       .skip(pagination.skip);
 
-    // Render profile page with retrieved data
     res.render('./pages/profile', {
       sessionUser: req.session.user,
       profile,
       profileBlogs,
       pagination
     });
-
   } catch (error) {
-
-    // Log error
-    console.error('Error rendering profile: ', error.message);
-    throw error;
-
+    console.error('Error rendering profile:', error.message);
+    next(error);
   }
-}
-
+};
 
 module.exports = renderProfile;

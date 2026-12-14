@@ -1,7 +1,7 @@
 <%
   const {
     profilePhoto: {
-      url: profilePhotoURL = '/images/profilePhoto-default.jpg'
+      url: profilePhotoURL = '/images/profilePhoto-default.svg'
     } = {},
     name: profileName,
     username: profileUsername,
@@ -16,26 +16,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
   <%- include('../layouts/head', { title: `${profileName} | Inktale` }) %>
-
   <script src="/js/script.js" defer></script>
-  
 </head>
 <body>
 
-  <!-- 
-    - #TOP APP BAR
-  -->
-
   <%- include('../partials/top_app_bar') %>
 
-
   <main class="main">
-
-    <!-- 
-      - #HOME
-    -->
     <article class="page profile-page">
       <div class="container">
 
@@ -45,68 +33,56 @@
           </figure>
 
           <div class="profile-content">
+            <p class="label-medium text-primary">@<%=profileUsername%></p>
 
-            <h3 class="title headline-medium text-on-surface">
+            <h1 class="title editorial-heading headline-medium text-on-surface">
               <%=profileName%>
-            </h3>
+            </h1>
 
             <p class="bio body-large text-on-surface-variant">
-              <%=bio || '404 bio not found'%>
+              <%=bio || 'Writer and contributor on Inktale.'%>
             </p>
 
             <div class="profile-meta-list">
-
               <div class="profile-meta-item text-on-surface-variant">
-                <span class="material-symbols-rounded" aria-hidden="true">
-                  calendar_month
-                </span>
-
-                <p class="body-large text-on-surface-variant">
+                <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
+                <p class="body-medium text-on-surface-variant">
                   Member since <%=new Date(createdAt).toLocaleDateString('en-US', { day: '2-digit', month: 'long', year: 'numeric' })%>
                 </p>
               </div>
 
               <div class="profile-meta-item text-on-surface-variant">
-                <span class="material-symbols-rounded" aria-hidden="true">
-                  article
-                </span>
-
-                <p class="body-large text-on-surface-variant">
-                  <%=blogPublished%> blog published
+                <span class="material-symbols-rounded" aria-hidden="true">article</span>
+                <p class="body-medium text-on-surface-variant">
+                  <%=blogPublished%> <%= blogPublished === 1 ? 'story' : 'stories' %> published
                 </p>
               </div>
-
             </div>
 
             <% if (profileUsername === locals.sessionUser?.username) { %>
               <a href="/settings" class="btn filled-tonal">
-                <span class="material-symbols-rounded" aria-hidden="true">
-                  edit_square
-                </span>
-
+                <span class="material-symbols-rounded" aria-hidden="true">edit_square</span>
                 <p class="label-large">Edit profile</p>
-
                 <div class="state-layer"></div>
               </a>
             <% } %>
-
           </div>
         </div>
 
         <div class="divider"></div>
 
-        <div class="blog-list">
+        <div class="section-header">
+          <h2 class="section-title title-large text-on-surface">Published stories</h2>
+        </div>
 
+        <div class="blog-list">
           <% if (locals.profileBlogs.length) { %>
             <% locals.profileBlogs.forEach(blog => { %>
-
-              <%- include('../partials/card', {
-                blog
-              }) %>
-
+              <%- include('../partials/card', { blog }) %>
             <% }) %>
+          <% } else { %>
+            <p class="body-large text-on-surface-variant">No published stories yet.</p>
           <% } %>
-
         </div>
 
         <% if (locals.pagination.next || locals.pagination.prev) { %>
@@ -115,15 +91,9 @@
 
       </div>
     </article>
-    
   </main>
 
-  
-  <!-- 
-    - #FOOTER
-  -->
-
   <%- include('../layouts/footer') %>
-  
+
 </body>
 </html>

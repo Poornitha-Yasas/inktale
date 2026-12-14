@@ -1,76 +1,82 @@
 /**
- * @license Apache-2.0
- * @copyright 2024 poornithayasas
+ * @license MIT
+ * @copyright 2026 Poornitha Yasas
  */
 
 'use strict';
 
-
-/**
- * node modules
- */
 const mongoose = require('mongoose');
 
-
-/**
- * Client options object containing server API configuration.
- * @type {ClientOptions}
- */
 const clientOptions = {
   serverApi: {
     version: '1',
     strict: true,
     deprecationErrors: true
   },
-  dbName: 'inktale'
-}
+  dbName: 'inktale',
+  serverSelectionTimeoutMS: 4000,
+  connectTimeoutMS: 4000
+};
 
+let connectionPromise = null;
 
 /**
- * Connects to the MongoDB database using the provided connection string.
- * 
+ * Returns true if Mongoose currently holds an active database connection.
+ * @returns {boolean}
+ */
+const isDBConnected = () => mongoose.connection.readyState === 1;
+
+/**
+ * Connects to MongoDB with serverless-friendly connection caching.
+ * Resolves to true when connected, or false when MONGO_CONNECTION_URI is missing or unreachable.
+ *
  * @param {string} connectionURI - The MongoDB connection string.
- * @returns {Promise<void>} - A promise that resolves when the connection is successfully established.
- * @throws {Error} - If there's an error during the connection process.
+ * @returns {Promise<boolean>}
  */
 const connectDB = async (connectionURI) => {
-  try {
-
-    await mongoose.connect(connectionURI, clientOptions);
-    console.log('Connected to mongodb');
-
-  } catch (error) {
-
-    console.error('Error connecting to mongodb ', error.message);
-    throw error;
-
+  if (!connectionURI) {
+    return false;
   }
-}
 
+  if (isDBConnected()) {
+    return true;
+  }
+
+  if (!connectionPromise) {
+    connectionPromise = mongoose
+      .connect(connectionURI, clientOptions)
+      .then(() => {
+        console.log('Connected to MongoDB');
+        return true;
+      })
+      .catch((error) => {
+        console.warn('MongoDB unavailable, running in demo mode:', error.message);
+        connectionPromise = null;
+        return false;
+      });
+  }
+
+  return connectionPromise;
+};
 
 /**
- * Disconnects from the MongoDB database using Mongoose.
- * @async
- * @function disconnectDB
- * @throws {Error} If an error occurs during disconnection.
- * @returns {Promise<void>} A promise that resolves once disconnection is complete.
+ * Disconnects from the MongoDB database.
+ * @returns {Promise<void>}
  */
 const disconnectDB = async () => {
   try {
-
-    await mongoose.disconnect();
-    console.log('Disconnected from mongodb');
-
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
+      connectionPromise = null;
+      console.log('Disconnected from MongoDB');
+    }
   } catch (error) {
-
-    console.error('Error disconnecting from mongodb ', error.message);
-    throw error;
-
+    console.error('Error disconnecting from MongoDB:', error.message);
   }
-}
-
+};
 
 module.exports = {
   connectDB,
-  disconnectDB
-}
+  disconnectDB,
+  isDBConnected
+};

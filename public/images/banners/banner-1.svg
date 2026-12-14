@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" fill="none">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="960" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1C1917"/>
+      <stop offset="100%" stop-color="#2E2622"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="420" fill="url(#g1)"/>
+  <circle cx="760" cy="210" r="220" stroke="#D97757" stroke-opacity="0.22" stroke-width="1.5"/>
+  <circle cx="760" cy="210" r="150" stroke="#D97757" stroke-opacity="0.35" stroke-width="1.5"/>
+  <circle cx="760" cy="210" r="80" fill="#D97757" fill-opacity="0.16"/>
+  <rect x="88" y="96" width="340" height="12" rx="6" fill="#F5F2EB" fill-opacity="0.88"/>
+  <rect x="88" y="128" width="248" height="10" rx="5" fill="#F5F2EB" fill-opacity="0.45"/>
+  <rect x="88" y="168" width="420" height="6" rx="3" fill="#F5F2EB" fill-opacity="0.22"/>
+  <rect x="88" y="188" width="390" height="6" rx="3" fill="#F5F2EB" fill-opacity="0.22"/>
+  <rect x="88" y="208" width="320" height="6" rx="3" fill="#F5F2EB" fill-opacity="0.22"/>
+  <rect x="88" y="264" width="124" height="32" rx="16" fill="#D97757" fill-opacity="0.9"/>
+  <text x="688" y="232" font-family="Georgia, serif" font-size="96" font-style="italic" fill="#F5F2EB" fill-opacity="0.85">Aa</text>
+</svg>

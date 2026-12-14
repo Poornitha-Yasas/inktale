@@ -1,44 +1,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<!-- 
-  - meta tags
--->
-<title>
-  <%=locals.title%>
-</title>
-<meta name="title" content="<%=locals.title%>">
-<meta name="description" content="Article in your finger tip">
+<!-- Meta tags -->
+<title><%= locals.title %></title>
+<meta name="title" content="<%= locals.title %>">
+<meta name="description" content="Inktale — A modern editorial publishing platform for thoughtful writing, engineering craft, and ideas.">
 
+<!-- Favicon -->
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+<link rel="shortcut icon" type="image/svg+xml" href="/images/favicon.svg">
 
-<!-- 
-  - favicon
--->
-<link rel="shortcut icon" href="/images/favicon.svg" type="image/svg+xml">
+<!-- Theme bootstrap (prevents flash of incorrect theme) -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('inktale-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
 
-
-<!-- 
-  - preconnect domains
--->
+<!-- Preconnect domains -->
 <link rel="preconnect" href="https://res.cloudinary.com">
 <link rel="dns-prefetch" href="https://res.cloudinary.com">
 
-
-<!-- 
-  - google font link
--->
+<!-- Google Fonts: Newsreader (Editorial Serif), Inter (Sans), JetBrains Mono (Code) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
 
-
-<!-- 
-  - material symbols link
--->
+<!-- Material Symbols -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0" />
 
-
-<!-- 
-  - custom css link
--->
+<!-- Custom CSS -->
 <link rel="stylesheet" href="/css/style.css">

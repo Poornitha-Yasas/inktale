@@ -1,44 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
-  <%- include('../layouts/head', { title: 'Home | Inktale' }) %>
-
+  <%- include('../layouts/head', { title: 'Inktale — Editorial Stories & Ideas' }) %>
   <script src="/js/script.js" defer></script>
-  
 </head>
 <body>
 
-  <!-- 
-    - #TOP APP BAR
-  -->
-
   <%- include('../partials/top_app_bar') %>
 
-
   <main class="main">
-
-    <!-- 
-      - #HOME
-    -->
     <article class="page home-page">
-
       <div class="container">
 
-        <h2 class="headline-small page-title text-on-surface">
-          Latest blogs
-        </h2>
+        <section class="editorial-hero">
+          <div class="hero-kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            <span class="label-medium">Inktale Journal</span>
+            <% if (locals.isDemoMode) { %>
+              <span class="demo-pill">Curated Preview</span>
+            <% } %>
+          </div>
+
+          <h1 class="hero-title editorial-heading text-on-surface">
+            Stories worth slowing down for.
+          </h1>
+
+          <p class="hero-subtitle body-large text-on-surface-variant">
+            Long-form writing on software architecture, design systems, and thoughtful engineering craft.
+          </p>
+        </section>
+
+        <div class="section-header">
+          <h2 class="section-title title-large text-on-surface">Latest stories</h2>
+          <p class="body-small text-on-surface-variant">
+            <%= locals.latestBlogs.length %> <%= locals.latestBlogs.length === 1 ? 'article' : 'articles' %>
+          </p>
+        </div>
 
         <div class="blog-list">
-
           <% if (locals.latestBlogs.length) { %>
             <% locals.latestBlogs.forEach(blog => { %>
-              
               <%- include('../partials/card', { blog }) %>
-              
             <% }) %>
+          <% } else { %>
+            <div class="empty-state">
+              <p class="body-large text-on-surface-variant">No stories published yet. Be the first to write one.</p>
+              <a href="/createblog" class="btn btn-fill">
+                <p class="label-large">Start writing</p>
+                <div class="state-layer"></div>
+              </a>
+            </div>
           <% } %>
-
         </div>
 
         <% if (locals.pagination.next || locals.pagination.prev) { %>
@@ -46,17 +58,10 @@
         <% } %>
 
       </div>
-
     </article>
-    
   </main>
 
-  
-  <!-- 
-    - #FOOTER
-  -->
-
   <%- include('../layouts/footer') %>
-  
+
 </body>
 </html>

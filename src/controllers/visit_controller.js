@@ -1,47 +1,50 @@
 /**
- * @license Apache-2.0
- * @copyright 2024 poornithayasas
+ * @license MIT
+ * @copyright 2026 Poornitha Yasas
  */
 
 'use strict';
 
-
-/**
- * custom modules
- */
 const Blog = require('../models/blog_model');
+const { isDBConnected } = require('../config/mongoose_config');
+const { getDemoBlogById } = require('../data/demo_data');
 
-
-const updateVisit = async (req, res) => {
+const updateVisit = async (req, res, next) => {
   try {
-
-    // Destructure blogId from request params
     const { blogId } = req.params;
 
-    // Find the blog and update its totalVisit count
+    if (!isDBConnected()) {
+      const demoBlog = getDemoBlogById(blogId);
+      if (demoBlog) {
+        demoBlog.totalVisit++;
+      }
+      return res.sendStatus(200);
+    }
+
     const visitedBlog = await Blog.findById(blogId)
       .select('totalVisit owner')
       .populate({
         path: 'owner',
         select: 'totalVisits'
       });
+
+    if (!visitedBlog) {
+      return res.sendStatus(404);
+    }
+
     visitedBlog.totalVisit++;
     await visitedBlog.save();
 
-    // Update visited blog owner totalVisit count
-    visitedBlog.owner.totalVisits++;
-    await visitedBlog.owner.save();
+    if (visitedBlog.owner) {
+      visitedBlog.owner.totalVisits++;
+      await visitedBlog.owner.save();
+    }
 
     res.sendStatus(200);
-
   } catch (error) {
-
-    // Log error
-    console.error('Error updating totalVisit: ', error.message);
-    throw error;
-
+    console.error('Error updating totalVisit:', error.message);
+    next(error);
   }
-}
-
+};
 
 module.exports = updateVisit;

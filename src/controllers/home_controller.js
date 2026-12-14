@@ -1,35 +1,38 @@
 /**
- * @license Apache-2.0
- * @copyright 2024 poornithayasas
+ * @license MIT
+ * @copyright 2026 Poornitha Yasas
  */
 
 'use strict';
 
-
-/**
- * custom modules
- */
 const Blog = require('../models/blog_model');
 const getPagination = require('../utils/get_pagination_util');
-
+const { isDBConnected } = require('../config/mongoose_config');
+const { getDemoBlogs } = require('../data/demo_data');
 
 /**
  * Controller function to render the home page with blog data.
- * 
+ *
  * @param {Object} req - The request object.
  * @param {Object} res - The response object.
- * @throws {Error} - Throws an error if there's an issue rendering the home page.
  */
-const renderHome = async (req, res) => {
+const renderHome = async (req, res, next) => {
   try {
+    if (!isDBConnected()) {
+      const demoBlogs = getDemoBlogs();
+      const pagination = getPagination('/', req.params, 18, demoBlogs.length);
+      const latestBlogs = demoBlogs.slice(pagination.skip, pagination.skip + pagination.limit);
 
-    // Retrieve total amount of created bogs
+      return res.render('./pages/home', {
+        sessionUser: req.session.user,
+        latestBlogs,
+        pagination
+      });
+    }
+
     const totalBlogs = await Blog.countDocuments();
-
-    // Get pagination object
     const pagination = getPagination('/', req.params, 18, totalBlogs);
 
-    // Retrieve blogs from the database, selecting specified fields and populating 'owner' field
     const latestBlogs = await Blog.find()
       .select('banner author createdAt readingTime title reaction totalBookmark')
       .populate({
@@ -40,21 +43,15 @@ const renderHome = async (req, res) => {
       .limit(pagination.limit)
       .skip(pagination.skip);
 
-
     res.render('./pages/home', {
       sessionUser: req.session.user,
       latestBlogs,
       pagination
     });
-
   } catch (error) {
-
-    // Log and throw error if there's an issue rendering the home page
-    console.error('Error rendering home page: ', error.message);
-    throw error;
-
+    console.error('Error rendering home page:', error.message);
+    next(error);
   }
-}
-
+};
 
 module.exports = renderHome;

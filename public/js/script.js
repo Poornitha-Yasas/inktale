@@ -1,67 +1,90 @@
 /**
- * @license Apache-2.0
- * @copyright 2024 poornithayasas
+ * @license MIT
+ * @copyright 2026 Poornitha Yasas
  */
 
 'use strict';
 
-
+/**
+ * Top app bar scroll behavior
+ */
 const $topAppBar = document.querySelector('[data-top-app-bar]');
 let lastScrollPos = 0;
 
-/**
- * Attaches event listener to the window scroll event, toggling classes on the top app bar based on scroll position.
- */
-window.addEventListener('scroll', (event) => {
-  // Toggling the 'active' class on the $topAppBar element based on whether the vertical scroll position is greater than 50 pixels
-  $topAppBar.classList[window.scrollY > 50 ? 'add' : 'remove']('active');
-
-  // Toggling the 'hide' class based on whether the current scroll position is greater than the last scroll position and scroll position is greater than 50 pixels
-  $topAppBar.classList[window.scrollY > lastScrollPos && window.scrollY > 50 ? 'add' : 'remove']('hide');
-
-  // Updating the last recorded scroll position
-  lastScrollPos = window.scrollY;
-});
-
+if ($topAppBar) {
+  window.addEventListener('scroll', () => {
+    const currentY = window.scrollY;
+    $topAppBar.classList[currentY > 32 ? 'add' : 'remove']('active');
+    $topAppBar.classList[currentY > lastScrollPos && currentY > 120 ? 'add' : 'remove']('hide');
+    lastScrollPos = currentY;
+  }, { passive: true });
+}
 
 /**
- * Toggle menu
+ * Light / dark theme toggle persisted in localStorage
  */
-const $menuWrappers = document.querySelectorAll('[data-menu-wrapper]');
+const $themeToggleBtns = document.querySelectorAll('[data-theme-toggle]');
 
-$menuWrappers?.forEach(function ($menuWrapper) {
-  const $menuToggler = $menuWrapper.querySelector('[data-menu-toggler]');
-  const $menu = $menuWrapper.querySelector('[data-menu]');
+const getPreferredTheme = () => {
+  const current = document.documentElement.getAttribute('data-theme');
+  if (current === 'dark' || current === 'light') return current;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
 
-  $menuToggler.addEventListener('click', () => {
-    $menu.classList.toggle('active');
+const applyTheme = (theme) => {
+  document.documentElement.setAttribute('data-theme', theme);
+  try {
+    localStorage.setItem('inktale-theme', theme);
+  } catch (_) {}
+};
+
+$themeToggleBtns.forEach(($btn) => {
+  $btn.addEventListener('click', () => {
+    const nextTheme = getPreferredTheme() === 'dark' ? 'light' : 'dark';
+    applyTheme(nextTheme);
   });
 });
 
+/**
+ * Toggle dropdown menu & close on outside click
+ */
+const $menuWrappers = document.querySelectorAll('[data-menu-wrapper]');
+
+$menuWrappers?.forEach(($menuWrapper) => {
+  const $menuToggler = $menuWrapper.querySelector('[data-menu-toggler]');
+  const $menu = $menuWrapper.querySelector('[data-menu]');
+
+  $menuToggler?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    $menu?.classList.toggle('active');
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!$menuWrapper.contains(event.target)) {
+      $menu?.classList.remove('active');
+    }
+  });
+});
 
 /**
- * Backward btn functionality in blog create page
+ * Backward button functionality in blog create page
  */
 const $backBtn = document.querySelector('[data-back-btn]');
-
-const handleBackward = function () {
+$backBtn?.addEventListener('click', () => {
   window.history.back();
-}
-
-$backBtn?.addEventListener('click', handleBackward);
-
+});
 
 /**
- * Auto height textarea in blog create form
+ * Auto height textarea in blog create / edit forms
  */
 const $autoHeightTextarea = document.querySelector('[data-textarea-auto-height]');
 
 const textareaAutoHeight = function () {
-  this.style.height = this.scrollHeight + 'px';
-  this.style.maxHeight = this.scrollHeight + 'px';
-}
+  this.style.height = 'auto';
+  this.style.height = `${this.scrollHeight}px`;
+};
 
 $autoHeightTextarea?.addEventListener('input', textareaAutoHeight);
-
-// Set initial textarea height
-$autoHeightTextarea && textareaAutoHeight.call($autoHeightTextarea);
+if ($autoHeightTextarea) {
+  textareaAutoHeight.call($autoHeightTextarea);
+}
